@@ -1,0 +1,13 @@
+@Host = https://localhost:7292
+
+### Obtener estado de sesión actual
+GET {{Host}}/api/auth/me
+Accept: application/json
+
+### Obtener token CSRF
+GET {{Host}}/api/auth/csrf
+Accept: application/json
+
+### Resumen del Dashboard
+GET {{Host}}/api/dashboard
+Accept: application/json

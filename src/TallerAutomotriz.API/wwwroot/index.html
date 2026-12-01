@@ -1,0 +1,1571 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Taller Automotriz | Gestión</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <section id="loginView" class="login-shell">
+    <form id="loginForm" class="login-card" autocomplete="on">
+      <div class="brand-mark">TA</div>
+      <h1>Sistema de Gestión</h1>
+      <p class="muted">Taller Automotriz · Acceso administrativo</p>
+      <label>Usuario<input id="loginUser" name="username" required autocomplete="username" /></label>
+      <label>Contraseña<input id="loginPass" name="password" type="password" required autocomplete="current-password" /></label>
+      <div id="loginMessage" class="message" role="alert"></div>
+      <button class="btn primary" type="submit">Iniciar sesión</button>
+      <p class="hint">El primer administrador se crea con el token de inicialización del servidor.</p>
+    </form>
+  </section>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark small">TA</span>
+        <span>Taller Automotriz</span>
+      </div>
+      <nav>
+        <button class="nav-item active" data-section="dashboard">Panel principal</button>
+        <button class="nav-item" data-section="clientes" data-perm="clientes:leer">Clientes</button>
+        <button class="nav-item" data-section="vehiculos" data-perm="vehiculos:leer">Vehículos</button>
+        <button class="nav-item" data-section="empleados" data-perm="empleados:leer">Empleados</button>
+        <button class="nav-item" data-section="citas" data-perm="citas:leer">Citas</button>
+        <button class="nav-item" data-section="recepciones" data-perm="recepciones:leer">Recepciones</button>
+        <button class="nav-item" data-section="ordenes" data-perm="ordenes_trabajo:leer">Órdenes de trabajo</button>
+        <button class="nav-item" data-section="diagnosticos" data-perm="diagnosticos:leer">Diagnósticos</button>
+        <button class="nav-item" data-section="cotizaciones" data-perm="cotizaciones:leer">Cotizaciones</button>
+        <button class="nav-item" data-section="reparaciones" data-perm="reparaciones:leer">Reparaciones</button>
+        <button class="nav-item" data-section="inventario" data-perm="inventario:leer">Inventario y Refacciones</button>
+        <button class="nav-item" data-section="compras" data-perm="compras:leer">Proveedores y Compras</button>
+        <button class="nav-item" data-section="finanzas" data-perm="pagos:leer">Caja, Pagos y Facturas</button>
+        <button class="nav-item" data-section="garantias" data-perm="garantias:leer">Garantías</button>
+        <button class="nav-item" data-section="reportes" data-perm="reportes:leer">Reportes y CSV</button>
+        <button class="nav-item" data-section="notificaciones" data-perm="notificaciones:leer">Notificaciones</button>
+        <button class="nav-item" data-section="seguridad" data-perm="seguridad:leer">Usuarios y Roles</button>
+        <button class="nav-item" data-section="auditoria" data-perm="auditoria:leer">Bitácora de Auditoría</button>
+        <button class="nav-item" data-section="general">Configuración del sistema</button>
+        <button class="nav-item" data-section="connection" data-perm="seguridad:actualizar">Conexión a base de datos</button>
+      </nav>
+      <div class="sidebar-footer">NexaSoft · Gestión de taller</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="sectionTitle">Panel principal</h2>
+          <p class="muted" id="sectionSubtitle">Resumen del sistema</p>
+        </div>
+        <div class="topbar-actions">
+          <span id="connectionBadge" class="badge unknown">Estado desconocido</span>
+          <button id="refreshStatus" class="btn ghost">Actualizar estado</button>
+          <button id="logoutBtn" class="btn ghost">Cerrar sesión</button>
+        </div>
+      </header>
+
+      <section id="dashboard" class="content-section">
+        <div class="cards">
+          <article class="card"><span class="card-icon">♙</span><h3 id="dashboardClientes">—</h3><p>Clientes</p></article>
+          <article class="card"><span class="card-icon">▤</span><h3 id="dashboardVehiculos">—</h3><p>Vehículos</p></article>
+          <article class="card"><span class="card-icon">◷</span><h3 id="dashboardCitas">—</h3><p>Citas de hoy</p></article>
+          <article class="card"><span class="card-icon">◷</span><h3 id="dashboardPendientes">—</h3><p>Citas pendientes</p></article>
+          <article class="card"><span class="card-icon">⚙</span><h3 id="dashboardOrdenes">—</h3><p>Órdenes activas</p></article>
+          <article class="card"><span class="card-icon">⚒</span><h3 id="dashboardReparaciones">—</h3><p>Reparaciones en proceso</p></article>
+          <article class="card"><span class="card-icon">✓</span><h3 id="dashboardEntregados">—</h3><p>Vehículos entregados</p></article>
+          <article class="card"><span class="card-icon">▦</span><h3 id="dashboardStock">—</h3><p>Unidades disponibles en inventario</p></article>
+          <article class="card"><span class="card-icon">!</span><h3 id="dashboardBajos">—</h3><p>Refacciones con stock bajo</p></article>
+          <article class="card"><span class="card-icon">$</span><h3 id="dashboardIngresos">—</h3><p>Pagos registrados hoy</p></article>
+        </div>
+        <div class="panel">
+          <div class="section-head"><h3>Resumen del taller</h3><span id="dashboardUpdated" class="muted">Cargando datos…</span></div>
+          <div id="dashboardMessage" class="message" role="alert"></div>
+          <p class="muted">Usuario actual: <strong id="currentUser">—</strong></p>
+        </div>
+      </section>
+
+      <section id="clientes" class="content-section hidden">
+        <div class="panel">
+          <div class="section-head">
+            <div>
+              <h3>Clientes</h3>
+              <p class="muted">Correos y teléfonos se administran como contactos; las direcciones son independientes.</p>
+            </div>
+            <span id="clientesCount" class="badge neutral">—</span>
+          </div>
+          <div class="form-grid">
+            <label>Buscar<input id="clienteSearch" placeholder="Nombre, RFC o apellido" /></label>
+            <label>Activo
+              <select id="clienteActivoFilter">
+                <option value="">Todos</option>
+                <option value="true">Activos</option>
+                <option value="false">Inactivos</option>
+              </select>
+            </label>
+            <label>Tipo de persona
+              <select id="clienteTipoFilter">
+                <option value="">Todos</option>
+                <option value="fisica">Física</option>
+                <option value="moral">Moral</option>
+              </select>
+            </label>
+            <div class="form-actions">
+              <button type="button" id="clienteSearchBtn" class="btn secondary">Buscar</button>
+              <button type="button" id="clienteNewBtn" class="btn primary">Nuevo cliente</button>
+            </div>
+          </div>
+          <div id="clientesMessage" class="message" role="alert"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Nombre</th><th>Tipo</th><th>RFC</th><th>Límite crédito</th><th>Activo</th><th>Acciones</th></tr></thead>
+              <tbody id="clientesTableBody"></tbody>
+            </table>
+          </div>
+          <div class="form-actions pagination">
+            <button type="button" id="clientesPrev" class="btn ghost small">Anterior</button>
+            <span id="clientesPage" class="muted">—</span>
+            <button type="button" id="clientesNext" class="btn ghost small">Siguiente</button>
+          </div>
+        </div>
+
+        <form id="clienteForm" class="panel form-grid hidden">
+          <div class="section-head">
+            <div><h3 id="clienteFormTitle">Nuevo cliente</h3></div>
+          </div>
+          <input id="clienteId" type="hidden" />
+          <label>Tipo de persona
+            <select id="clienteTipoPersona" required>
+              <option value="fisica">Física</option>
+              <option value="moral">Moral</option>
+            </select>
+          </label>
+          <label>Nombre o razón social<input id="clienteNombre" required maxlength="150" /></label>
+          <label>Apellido paterno<input id="clienteApellidoP" maxlength="50" /></label>
+          <label>Apellido materno<input id="clienteApellidoM" maxlength="50" /></label>
+          <label>RFC<input id="clienteRfc" maxlength="13" /></label>
+          <label>Régimen fiscal<input id="clienteRegimen" maxlength="3" /></label>
+          <label>Fecha de nacimiento<input id="clienteNacimiento" type="date" /></label>
+          <label>Límite de crédito<input id="clienteLimite" type="number" min="0" step="0.01" value="0" /></label>
+          <label class="check"><input id="clienteAviso" type="checkbox" /> Acepta aviso de privacidad</label>
+          <label>Fecha de aceptación<input id="clienteFechaAviso" type="datetime-local" /></label>
+          <div class="form-actions">
+            <button type="submit" id="clienteSaveBtn" class="btn primary">Guardar cliente</button>
+            <button type="button" id="clienteCancelBtn" class="btn ghost">Cancelar</button>
+          </div>
+          <div id="clienteFormMessage" class="message" role="alert"></div>
+          <p class="hint">La fecha de registro y el estado activo los asigna el servidor. Para desactivar use el botón de la tabla.</p>
+        </form>
+
+        <div id="clienteDetail" class="panel hidden">
+          <div class="section-head">
+            <div>
+              <h3 id="clienteDetailTitle">Detalle del cliente</h3>
+              <p class="muted">Saldo calculado: <strong id="clienteDetailSaldo">—</strong></p>
+            </div>
+            <button type="button" id="clienteDetailClose" class="btn ghost small">Cerrar</button>
+          </div>
+
+          <h4>Contactos</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Tipo</th><th>Valor</th><th>Nombre</th><th>Principal</th><th></th></tr></thead>
+              <tbody id="contactosTableBody"></tbody>
+            </table>
+          </div>
+          <div class="form-grid">
+            <label>Tipo
+              <select id="contactoTipo">
+                <option value="telefono">Teléfono</option>
+                <option value="movil">Móvil</option>
+                <option value="correo">Correo</option>
+                <option value="whatsapp">WhatsApp</option>
+              </select>
+            </label>
+            <label>Valor<input id="contactoValor" maxlength="150" /></label>
+            <label>Nombre de contacto<input id="contactoNombre" maxlength="100" /></label>
+            <label class="check"><input id="contactoPrincipal" type="checkbox" /> Principal</label>
+            <label class="check"><input id="contactoNotificaciones" type="checkbox" /> Acepta notificaciones</label>
+            <div class="form-actions"><button type="button" id="contactoSaveBtn" class="btn secondary">Agregar contacto</button></div>
+          </div>
+          <div id="contactoMessage" class="message" role="alert"></div>
+
+          <h4>Direcciones</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Tipo</th><th>Dirección</th><th>CP</th><th>Principal</th><th></th></tr></thead>
+              <tbody id="direccionesTableBody"></tbody>
+            </table>
+          </div>
+          <div class="form-grid">
+            <label>Tipo
+              <select id="direccionTipo">
+                <option value="fiscal">Fiscal</option>
+                <option value="particular">Particular</option>
+                <option value="entrega">Entrega</option>
+              </select>
+            </label>
+            <label>Calle<input id="direccionCalle" maxlength="100" /></label>
+            <label>Número exterior<input id="direccionNumExt" maxlength="10" /></label>
+            <label>Número interior<input id="direccionNumInt" maxlength="10" /></label>
+            <label>Colonia<input id="direccionColonia" maxlength="80" /></label>
+            <label>Código postal<input id="direccionCp" maxlength="5" /></label>
+            <label>Municipio<input id="direccionMunicipio" maxlength="80" /></label>
+            <label>Estado<input id="direccionEstado" maxlength="60" /></label>
+            <label class="check"><input id="direccionPrincipal" type="checkbox" /> Principal</label>
+            <div class="form-actions"><button type="button" id="direccionSaveBtn" class="btn secondary">Agregar dirección</button></div>
+          </div>
+          <div id="direccionMessage" class="message" role="alert"></div>
+        </div>
+      </section>
+
+      <section id="vehiculos" class="content-section hidden">
+        <div class="panel">
+          <div class="section-head">
+            <div>
+              <h3>Vehículos</h3>
+              <p class="muted">El propietario se obtiene del historial vigente; el kilometraje de la última lectura.</p>
+            </div>
+            <span id="vehiculosCount" class="badge neutral">—</span>
+          </div>
+          <div class="form-grid">
+            <label>Buscar<input id="vehiculoSearch" placeholder="VIN, placas o color" /></label>
+            <label>Activo
+              <select id="vehiculoActivoFilter">
+                <option value="">Todos</option>
+                <option value="true">Activos</option>
+                <option value="false">Inactivos</option>
+              </select>
+            </label>
+            <label>Modelo<select id="vehiculoModeloFilter"><option value="">Todos</option></select></label>
+            <div class="form-actions">
+              <button type="button" id="vehiculoSearchBtn" class="btn secondary">Buscar</button>
+              <button type="button" id="vehiculoNewBtn" class="btn primary">Nuevo vehículo</button>
+            </div>
+          </div>
+          <div id="vehiculosMessage" class="message" role="alert"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>VIN</th><th>Placas</th><th>Marca / modelo</th><th>Año</th><th>Color</th><th>Activo</th><th>Acciones</th></tr></thead>
+              <tbody id="vehiculosTableBody"></tbody>
+            </table>
+          </div>
+          <div class="form-actions pagination">
+            <button type="button" id="vehiculosPrev" class="btn ghost small">Anterior</button>
+            <span id="vehiculosPage" class="muted">—</span>
+            <button type="button" id="vehiculosNext" class="btn ghost small">Siguiente</button>
+          </div>
+        </div>
+
+        <form id="vehiculoForm" class="panel form-grid hidden">
+          <div class="section-head"><div><h3 id="vehiculoFormTitle">Nuevo vehículo</h3></div></div>
+          <input id="vehiculoId" type="hidden" />
+          <label>Modelo<select id="vehiculoModelo" required></select></label>
+          <label>VIN<input id="vehiculoVin" required maxlength="17" /></label>
+          <label>Placas<input id="vehiculoPlacas" maxlength="10" /></label>
+          <label>Año modelo<input id="vehiculoAnio" type="number" min="1950" value="2024" /></label>
+          <label>Color<input id="vehiculoColor" required maxlength="30" /></label>
+          <label>Número de motor<input id="vehiculoMotor" maxlength="25" /></label>
+          <div class="form-actions">
+            <button type="submit" id="vehiculoSaveBtn" class="btn primary">Guardar vehículo</button>
+            <button type="button" id="vehiculoCancelBtn" class="btn ghost">Cancelar</button>
+          </div>
+          <div id="vehiculoFormMessage" class="message" role="alert"></div>
+          <p class="hint">El VIN debe tener 17 caracteres y no contener I, O ni Q. Las placas son únicas cuando se capturan.</p>
+        </form>
+
+        <div id="vehiculoDetail" class="panel hidden">
+          <div class="section-head">
+            <div>
+              <h3 id="vehiculoDetailTitle">Detalle del vehículo</h3>
+              <p class="muted" id="vehiculoDetailInfo"></p>
+            </div>
+            <button type="button" id="vehiculoDetailClose" class="btn ghost small">Cerrar</button>
+          </div>
+
+          <h4>Propietario vigente</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Cliente</th><th>Desde</th><th>Motivo</th></tr></thead>
+              <tbody id="propietarioTableBody"></tbody>
+            </table>
+          </div>
+          <div class="form-grid">
+            <label>Cliente<select id="propCliente"></select></label>
+            <label>Fecha de inicio<input id="propFecha" type="date" /></label>
+            <label>Motivo
+              <select id="propMotivo">
+                <option value="alta_inicial">Alta inicial</option>
+                <option value="compra">Compra</option>
+                <option value="venta">Venta</option>
+                <option value="herencia">Herencia</option>
+                <option value="donacion">Donación</option>
+              </select>
+            </label>
+            <label>Documento de acreditación<input id="propDocumento" maxlength="60" /></label>
+            <div class="form-actions"><button type="button" id="propSaveBtn" class="btn secondary">Cambiar propietario</button></div>
+          </div>
+          <div id="propMessage" class="message" role="alert"></div>
+
+          <h4>Último kilometraje</h4>
+          <p class="muted" id="vehiculoUltimoKm">—</p>
+          <div class="form-grid">
+            <label>Kilometraje<input id="kmKilometraje" type="number" min="0" /></label>
+            <label>Fecha de lectura<input id="kmFecha" type="datetime-local" /></label>
+            <label>Fuente
+              <select id="kmFuente">
+                <option value="manual">Manual</option>
+                <option value="recepcion">Recepción</option>
+                <option value="cita">Cita</option>
+                <option value="mantenimiento">Mantenimiento</option>
+              </select>
+            </label>
+            <div class="form-actions"><button type="button" id="kmSaveBtn" class="btn secondary">Registrar lectura</button></div>
+          </div>
+          <div id="kmMessage" class="message" role="alert"></div>
+
+          <h4>Documentos</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Tipo</th><th>Número</th><th>Vencimiento</th><th></th></tr></thead>
+              <tbody id="documentosTableBody"></tbody>
+            </table>
+          </div>
+          <div class="form-grid">
+            <label>Usuario que registra<select id="docUsuario"></select></label>
+            <label>Tipo
+              <select id="docTipo">
+                <option value="tarjeta_circulacion">Tarjeta de circulación</option>
+                <option value="poliza_seguro">Póliza de seguro</option>
+                <option value="factura_origen">Factura de origen</option>
+                <option value="verificacion">Verificación</option>
+                <option value="otro">Otro</option>
+              </select>
+            </label>
+            <label>Número de documento<input id="docNumero" maxlength="40" /></label>
+            <label>Fecha de emisión<input id="docEmision" type="date" /></label>
+            <label>Fecha de vencimiento<input id="docVencimiento" type="date" /></label>
+            <label>Ruta del archivo<input id="docUrl" maxlength="300" placeholder="/documentos/archivo.pdf" /></label>
+            <div class="form-actions"><button type="button" id="docSaveBtn" class="btn secondary">Agregar documento</button></div>
+          </div>
+          <div id="docMessage" class="message" role="alert"></div>
+        </div>
+      </section>
+
+      <section id="empleados" class="content-section hidden">
+        <div class="panel">
+          <div class="section-head">
+            <div>
+              <h3>Empleados</h3>
+              <p class="muted">Expediente con especialidades, certificaciones, horarios, asistencias y ausencias.</p>
+            </div>
+            <span id="empleadosCount" class="badge neutral">—</span>
+          </div>
+          <div class="form-grid">
+            <label>Buscar<input id="empSearch" placeholder="Número, nombre, CURP o RFC" /></label>
+            <label>Estatus
+              <select id="empEstatusFilter">
+                <option value="">Todos</option>
+                <option value="activo">Activo</option>
+                <option value="licencia">Licencia</option>
+                <option value="baja">Baja</option>
+              </select>
+            </label>
+            <label>Puesto<select id="empPuestoFilter"><option value="">Todos</option></select></label>
+            <div class="form-actions">
+              <button type="button" id="empSearchBtn" class="btn secondary">Buscar</button>
+              <button type="button" id="empNewBtn" class="btn primary">Nuevo empleado</button>
+            </div>
+          </div>
+          <div id="empleadosMessage" class="message" role="alert"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Número</th><th>Nombre</th><th>Puesto</th><th>Área</th><th>Ingreso</th><th>Estatus</th><th>Acciones</th></tr></thead>
+              <tbody id="empleadosTableBody"></tbody>
+            </table>
+          </div>
+          <div class="form-actions pagination">
+            <button type="button" id="empPrev" class="btn ghost small">Anterior</button>
+            <span id="empPage" class="muted">—</span>
+            <button type="button" id="empNext" class="btn ghost small">Siguiente</button>
+          </div>
+        </div>
+
+        <form id="empForm" class="panel form-grid hidden">
+          <div class="section-head"><div><h3 id="empFormTitle">Nuevo empleado</h3></div></div>
+          <input id="empId" type="hidden" />
+          <label>Puesto<select id="empPuesto" required></select></label>
+          <label>Jefe inmediato<select id="empJefe"><option value="">Sin jefe</option></select></label>
+          <label>Número de empleado<input id="empNumero" maxlength="15" required /></label>
+          <label>Nombre<input id="empNombre" maxlength="60" required /></label>
+          <label>Apellido paterno<input id="empApP" maxlength="50" required /></label>
+          <label>Apellido materno<input id="empApM" maxlength="50" /></label>
+          <label>CURP<input id="empCurp" maxlength="18" required /></label>
+          <label>RFC<input id="empRfc" maxlength="13" required /></label>
+          <label>NSS<input id="empNss" maxlength="11" required /></label>
+          <label>Fecha de nacimiento<input id="empNacimiento" type="date" required /></label>
+          <label>Fecha de ingreso<input id="empIngreso" type="date" required /></label>
+          <label>Salario diario<input id="empSalario" type="number" min="0.01" step="0.01" required /></label>
+          <label>Correo institucional<input id="empCorreo" type="email" maxlength="150" /></label>
+          <label>Teléfono móvil<input id="empTelefono" maxlength="15" /></label>
+          <label>Estatus
+            <select id="empEstatus">
+              <option value="activo">Activo</option>
+              <option value="licencia">Licencia</option>
+              <option value="baja">Baja</option>
+            </select>
+          </label>
+          <div class="form-actions">
+            <button type="submit" id="empSaveBtn" class="btn primary">Guardar empleado</button>
+            <button type="button" id="empCancelBtn" class="btn ghost">Cancelar</button>
+          </div>
+          <div id="empFormMessage" class="message" role="alert"></div>
+        </form>
+
+        <div id="empDetail" class="panel hidden">
+          <div class="section-head">
+            <div><h3 id="empDetailTitle">Expediente</h3><p class="muted" id="empDetailInfo">—</p></div>
+            <button type="button" id="empDetailClose" class="btn ghost small">Cerrar</button>
+          </div>
+
+          <h4>Especialidades</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Especialidad</th><th>Sistema</th><th>Nivel</th><th>Años</th><th></th></tr></thead>
+              <tbody id="empEspBody"></tbody>
+            </table>
+          </div>
+          <div class="form-grid">
+            <label>Especialidad<select id="empEspSelect"></select></label>
+            <label>Nivel
+              <select id="empEspNivel">
+                <option value="basico">Básico</option>
+                <option value="intermedio">Intermedio</option>
+                <option value="avanzado">Avanzado</option>
+                <option value="experto">Experto</option>
+              </select>
+            </label>
+            <label>Años de experiencia<input id="empEspAnios" type="number" min="0" max="255" value="0" /></label>
+            <div class="form-actions"><button type="button" id="empEspAddBtn" class="btn secondary">Agregar especialidad</button></div>
+          </div>
+          <div id="empEspMessage" class="message" role="alert"></div>
+
+          <h4>Certificaciones</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Certificación</th><th>Emisora</th><th>Folio</th><th>Emisión</th><th>Vence</th><th></th></tr></thead>
+              <tbody id="empCertBody"></tbody>
+            </table>
+          </div>
+          <div class="form-grid">
+            <label>Nombre<input id="empCertNombre" maxlength="100" /></label>
+            <label>Entidad emisora<input id="empCertEntidad" maxlength="100" /></label>
+            <label>Folio<input id="empCertFolio" maxlength="40" /></label>
+            <label>Especialidad<select id="empCertEsp"><option value="">Sin especialidad</option></select></label>
+            <label>Fecha de emisión<input id="empCertEmision" type="date" /></label>
+            <label>Fecha de vencimiento<input id="empCertVencimiento" type="date" /></label>
+            <label>Archivo URL<input id="empCertUrl" maxlength="300" /></label>
+            <div class="form-actions"><button type="button" id="empCertAddBtn" class="btn secondary">Agregar certificación</button></div>
+          </div>
+          <div id="empCertMessage" class="message" role="alert"></div>
+
+          <h4>Horarios</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Día</th><th>Turno</th><th>Horario</th><th>Vigencia</th><th></th></tr></thead>
+              <tbody id="empHorarioBody"></tbody>
+            </table>
+          </div>
+          <div class="form-grid">
+            <label>Turno<select id="empHorarioTurno"></select></label>
+            <label>Día
+              <select id="empHorarioDia">
+                <option value="1">Lunes</option><option value="2">Martes</option>
+                <option value="3">Miércoles</option><option value="4">Jueves</option>
+                <option value="5">Viernes</option><option value="6">Sábado</option>
+                <option value="7">Domingo</option>
+              </select>
+            </label>
+            <label>Inicio de vigencia<input id="empHorarioInicio" type="date" /></label>
+            <label>Fin de vigencia<input id="empHorarioFin" type="date" /></label>
+            <div class="form-actions"><button type="button" id="empHorarioAddBtn" class="btn secondary">Agregar horario</button></div>
+          </div>
+          <div id="empHorarioMessage" class="message" role="alert"></div>
+
+          <h4>Asistencias recientes</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Fecha</th><th>Entrada</th><th>Salida</th><th>Retardo</th><th>Estatus</th><th>Observaciones</th></tr></thead>
+              <tbody id="empAsistBody"></tbody>
+            </table>
+          </div>
+          <div class="form-grid">
+            <label>Fecha<input id="empAsistFecha" type="date" /></label>
+            <label>Entrada<input id="empAsistEntrada" type="time" /></label>
+            <label>Salida<input id="empAsistSalida" type="time" /></label>
+            <label>Minutos de retardo<input id="empAsistRetardo" type="number" min="0" value="0" /></label>
+            <label>Estatus
+              <select id="empAsistEstatus">
+                <option value="presente">Presente</option><option value="retardo">Retardo</option>
+                <option value="falta">Falta</option><option value="justificada">Justificada</option>
+                <option value="descanso">Descanso</option>
+              </select>
+            </label>
+            <label>Observaciones<input id="empAsistObs" maxlength="200" /></label>
+            <div class="form-actions"><button type="button" id="empAsistSaveBtn" class="btn secondary">Registrar asistencia</button></div>
+          </div>
+          <div id="empAsistMessage" class="message" role="alert"></div>
+
+          <h4>Vacaciones, permisos e incapacidades</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Tipo</th><th>Periodo</th><th>Días</th><th>Estatus</th><th>Autoriza</th><th>Acciones</th></tr></thead>
+              <tbody id="empVacBody"></tbody>
+            </table>
+          </div>
+          <div class="form-grid">
+            <label>Tipo
+              <select id="empVacTipo">
+                <option value="vacaciones">Vacaciones</option>
+                <option value="permiso">Permiso</option>
+                <option value="incapacidad">Incapacidad</option>
+              </select>
+            </label>
+            <label>Inicio<input id="empVacInicio" type="date" /></label>
+            <label>Fin<input id="empVacFin" type="date" /></label>
+            <label>Días hábiles<input id="empVacDias" type="number" min="1" value="1" /></label>
+            <label>Motivo<input id="empVacMotivo" maxlength="200" /></label>
+            <label>Autoriza<select id="empVacAutoriza"><option value="">Pendiente</option></select></label>
+            <div class="form-actions"><button type="button" id="empVacAddBtn" class="btn secondary">Solicitar ausencia</button></div>
+          </div>
+          <div id="empVacMessage" class="message" role="alert"></div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head"><div><h3>Catálogos de RR. HH.</h3><p class="muted">Puestos, especialidades y turnos con sus restricciones reales.</p></div></div>
+          <div class="form-grid">
+            <label>Puesto<input id="catPuestoNombre" maxlength="60" /></label>
+            <label>Área
+              <select id="catPuestoArea">
+                <option value="Recepción">Recepción</option><option value="Taller">Taller</option>
+                <option value="Almacén">Almacén</option><option value="Caja">Caja</option>
+                <option value="Administración">Administración</option><option value="Compras">Compras</option>
+              </select>
+            </label>
+            <label>Salario mínimo<input id="catPuestoMin" type="number" min="0" step="0.01" /></label>
+            <label>Salario máximo<input id="catPuestoMax" type="number" min="0" step="0.01" /></label>
+            <label class="check"><input id="catPuestoCert" type="checkbox" /> Requiere certificación</label>
+            <div class="form-actions"><button type="button" id="catPuestoAddBtn" class="btn secondary">Agregar puesto</button></div>
+          </div>
+          <div id="catPuestoMessage" class="message" role="alert"></div>
+          <div class="form-grid">
+            <label>Especialidad<input id="catEspNombre" maxlength="60" /></label>
+            <label>Sistema vehicular<input id="catEspSistema" maxlength="30" /></label>
+            <label>Descripción<input id="catEspDesc" maxlength="200" /></label>
+            <div class="form-actions"><button type="button" id="catEspAddBtn" class="btn secondary">Agregar especialidad</button></div>
+          </div>
+          <div id="catEspMessage" class="message" role="alert"></div>
+          <div class="form-grid">
+            <label>Turno<input id="catTurnoNombre" maxlength="30" /></label>
+            <label>Hora inicio<input id="catTurnoInicio" type="time" /></label>
+            <label>Hora fin<input id="catTurnoFin" type="time" /></label>
+            <label>Minutos de descanso<input id="catTurnoDescanso" type="number" min="0" value="60" /></label>
+            <div class="form-actions"><button type="button" id="catTurnoAddBtn" class="btn secondary">Agregar turno</button></div>
+          </div>
+          <div id="catTurnoMessage" class="message" role="alert"></div>
+        </div>
+      </section>
+
+      <section id="citas" class="content-section hidden">
+        <div class="panel">
+          <div class="section-head">
+            <div>
+              <h3>Citas</h3>
+              <p class="muted">El conflicto de horario se valida únicamente contra el asesor seleccionado.</p>
+            </div>
+            <span id="citasCount" class="badge neutral">—</span>
+          </div>
+          <div class="form-grid">
+            <label>Buscar<input id="citaSearch" placeholder="Cliente, VIN, placas o motivo" /></label>
+            <label>Estatus
+              <select id="citaEstatusFilter">
+                <option value="">Todos</option>
+                <option value="programada">Programada</option>
+                <option value="confirmada">Confirmada</option>
+                <option value="atendida">Atendida</option>
+                <option value="cancelada">Cancelada</option>
+                <option value="no_asistio">No asistió</option>
+              </select>
+            </label>
+            <label>Asesor<select id="citaAsesorFilter"><option value="">Todos</option></select></label>
+            <div class="form-actions"><button type="button" id="citaSearchBtn" class="btn secondary">Buscar</button></div>
+          </div>
+          <div id="citasMessage" class="message" role="alert"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Fecha y hora</th><th>Cliente</th><th>Vehículo</th><th>Asesor</th><th>Duración</th><th>Canal</th><th>Estatus</th><th>Acciones</th></tr></thead>
+              <tbody id="citasTableBody"></tbody>
+            </table>
+          </div>
+          <div class="form-actions pagination">
+            <button type="button" id="citasPrev" class="btn ghost small">Anterior</button>
+            <span id="citasPage" class="muted">—</span>
+            <button type="button" id="citasNext" class="btn ghost small">Siguiente</button>
+          </div>
+        </div>
+
+        <form id="citaForm" class="panel form-grid">
+          <div class="section-head">
+            <div><h3>Nueva cita</h3><p class="muted">La cita se crea en estatus programada; la conversión a recepción la marca como atendida.</p></div>
+          </div>
+          <label>Cliente<select id="citaCliente" required></select></label>
+          <label>Vehículo<select id="citaVehiculo" required></select></label>
+          <label>Asesor<select id="citaAsesor"><option value="">Sin asignar</option></select></label>
+          <label>Fecha y hora<input id="citaFecha" type="datetime-local" required /></label>
+          <label>Duración estimada (min)<input id="citaDuracion" type="number" min="1" max="480" value="60" required /></label>
+          <label>Canal
+            <select id="citaCanal">
+              <option value="telefono">Teléfono</option>
+              <option value="presencial">Presencial</option>
+              <option value="web">Web</option>
+              <option value="whatsapp">WhatsApp</option>
+            </select>
+          </label>
+          <label>Motivo de visita<input id="citaMotivo" maxlength="250" required /></label>
+          <label>Servicios (opcional, Ctrl para varios)<select id="citaServicios" multiple size="4"></select></label>
+          <div class="form-actions">
+            <button type="submit" id="citaSaveBtn" class="btn primary">Registrar cita</button>
+            <button type="button" id="citaClearBtn" class="btn ghost">Limpiar</button>
+          </div>
+          <div id="citaFormMessage" class="message" role="alert"></div>
+        </form>
+
+        <div id="citaDetail" class="panel hidden">
+          <div class="section-head">
+            <div><h3 id="citaDetailTitle">Detalle de la cita</h3><p class="muted" id="citaDetailInfo">—</p></div>
+            <button type="button" id="citaDetailClose" class="btn ghost small">Cerrar</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Servicio</th><th>Código</th><th>Precio base</th><th>Observaciones</th></tr></thead>
+              <tbody id="citaDetailServiciosBody"></tbody>
+            </table>
+          </div>
+          <p class="muted" id="citaDetailRecepcion">Sin recepción asociada.</p>
+          <div class="form-actions">
+            <button type="button" class="btn secondary" data-cita-estatus="confirmada">Confirmar</button>
+            <button type="button" class="btn secondary" data-cita-estatus="atendida">Marcar atendida</button>
+            <button type="button" class="btn ghost" data-cita-estatus="no_asistio">No asistió</button>
+            <button type="button" class="btn danger" data-cita-estatus="cancelada">Cancelar cita</button>
+            <button type="button" id="citaConvertirBtn" class="btn primary">Convertir a recepción</button>
+          </div>
+          <div id="citaDetailMessage" class="message" role="alert"></div>
+        </div>
+      </section>
+
+      <section id="recepciones" class="content-section hidden">
+        <div class="panel">
+          <div class="section-head">
+            <div>
+              <h3>Recepciones</h3>
+              <p class="muted">El folio lo genera la API; no es un folio fiscal. La lectura de kilometraje se registra en el historial.</p>
+            </div>
+            <span id="recepcionesCount" class="badge neutral">—</span>
+          </div>
+          <div class="form-grid">
+            <label>Buscar<input id="recepcionSearch" placeholder="Folio, VIN o cliente" /></label>
+            <label>Estatus
+              <select id="recepcionEstatusFilter">
+                <option value="">Todos</option>
+                <option value="abierta">Abierta</option>
+                <option value="cerrada">Cerrada</option>
+                <option value="cancelada">Cancelada</option>
+              </select>
+            </label>
+            <div class="form-actions"><button type="button" id="recepcionSearchBtn" class="btn secondary">Buscar</button></div>
+          </div>
+          <div id="recepcionesMessage" class="message" role="alert"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th>VIN</th><th>Recibió</th><th>Combustible</th><th>Estatus</th><th>Acciones</th></tr></thead>
+              <tbody id="recepcionesTableBody"></tbody>
+            </table>
+          </div>
+          <div class="form-actions pagination">
+            <button type="button" id="recepcionesPrev" class="btn ghost small">Anterior</button>
+            <span id="recepcionesPage" class="muted">—</span>
+            <button type="button" id="recepcionesNext" class="btn ghost small">Siguiente</button>
+          </div>
+        </div>
+
+        <form id="recepcionForm" class="panel form-grid">
+          <div class="section-head">
+            <div><h3>Nueva recepción</h3><p class="muted">Si viene de una cita, cliente y vehículo deben coincidir y la cita pasa a atendida.</p></div>
+          </div>
+          <label>Cita (opcional)<select id="recepcionCita"><option value="">Sin cita</option></select></label>
+          <label>Cliente<select id="recepcionCliente" required></select></label>
+          <label>Vehículo<select id="recepcionVehiculo" required></select></label>
+          <label>Empleado que recibe<select id="recepcionEmpleado" required></select></label>
+          <label>Nivel de combustible
+            <select id="recepcionNivel">
+              <option value="vacio">Vacío</option>
+              <option value="1/4">1/4</option>
+              <option value="1/2" selected>1/2</option>
+              <option value="3/4">3/4</option>
+              <option value="lleno">Lleno</option>
+            </select>
+          </label>
+          <label>Motivo de ingreso<input id="recepcionMotivo" maxlength="300" required /></label>
+          <label>Objetos personales<input id="recepcionObjetos" maxlength="300" /></label>
+          <label>Kilometraje<input id="recepcionKm" type="number" min="0" /></label>
+          <label>Fecha de lectura<input id="recepcionFechaKm" type="datetime-local" /></label>
+          <div class="form-actions"><button type="submit" id="recepcionSaveBtn" class="btn primary">Registrar recepción</button></div>
+          <div id="recepcionFormMessage" class="message" role="alert"></div>
+        </form>
+      </section>
+
+      <section id="ordenes" class="content-section hidden">
+        <div class="panel">
+          <div class="section-head">
+            <div>
+              <h3>Órdenes de trabajo</h3>
+              <p class="muted">Cada recepción genera una sola orden. El estado se cambia con historial y usuario obligatorio.</p>
+            </div>
+            <span id="ordenesCount" class="badge neutral">—</span>
+          </div>
+          <div class="form-grid">
+            <label>Buscar<input id="ordenSearch" placeholder="Folio, recepción, cliente o VIN" /></label>
+            <label>Estado<select id="ordenEstadoFilter"><option value="">Todos</option></select></label>
+            <label>Prioridad
+              <select id="ordenPrioridadFilter">
+                <option value="">Todas</option>
+                <option value="baja">Baja</option>
+                <option value="normal">Normal</option>
+                <option value="alta">Alta</option>
+                <option value="urgente">Urgente</option>
+              </select>
+            </label>
+            <div class="form-actions"><button type="button" id="ordenSearchBtn" class="btn secondary">Buscar</button></div>
+          </div>
+          <div id="ordenesMessage" class="message" role="alert"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Folio</th><th>Recepción</th><th>Cliente</th><th>VIN</th><th>Estado</th><th>Prioridad</th><th>Apertura</th><th>Promesa</th><th>Acciones</th></tr></thead>
+              <tbody id="ordenesTableBody"></tbody>
+            </table>
+          </div>
+          <div class="form-actions pagination">
+            <button type="button" id="ordenesPrev" class="btn ghost small">Anterior</button>
+            <span id="ordenesPage" class="muted">—</span>
+            <button type="button" id="ordenesNext" class="btn ghost small">Siguiente</button>
+          </div>
+        </div>
+
+        <form id="ordenForm" class="panel form-grid">
+          <div class="section-head">
+            <div><h3>Abrir orden desde recepción</h3><p class="muted">Solo se listan recepciones abiertas sin orden.</p></div>
+          </div>
+          <label>Recepción<select id="ordenRecepcion" required></select></label>
+          <label>Asesor<select id="ordenAsesor" required></select></label>
+          <label>Usuario del historial<select id="ordenUsuario" required></select></label>
+          <label>Tipo de orden
+            <select id="ordenTipo">
+              <option value="correctivo">Correctivo</option>
+              <option value="preventivo">Preventivo</option>
+              <option value="garantia">Garantía</option>
+              <option value="siniestro">Siniestro</option>
+            </select>
+          </label>
+          <label>Prioridad
+            <select id="ordenPrioridad">
+              <option value="baja">Baja</option>
+              <option value="normal" selected>Normal</option>
+              <option value="alta">Alta</option>
+              <option value="urgente">Urgente</option>
+            </select>
+          </label>
+          <label>Promesa de entrega<input id="ordenPromesa" type="datetime-local" /></label>
+          <label>Comentario inicial<input id="ordenComentario" maxlength="250" /></label>
+          <div class="form-actions"><button type="submit" id="ordenSaveBtn" class="btn primary">Abrir orden</button></div>
+          <div id="ordenFormMessage" class="message" role="alert"></div>
+        </form>
+
+        <div id="ordenDetail" class="panel hidden">
+          <div class="section-head">
+            <div><h3 id="ordenDetailTitle">Detalle de la orden</h3><p class="muted" id="ordenDetailInfo">—</p></div>
+            <button type="button" id="ordenDetailClose" class="btn ghost small">Cerrar</button>
+          </div>
+
+          <h4>Cambiar estado</h4>
+          <div class="form-grid">
+            <label>Nuevo estado<select id="ordenEstadoSelect"></select></label>
+            <label>Usuario<select id="ordenUsuarioCambio"></select></label>
+            <label>Comentario<input id="ordenComentarioCambio" maxlength="250" /></label>
+            <div class="form-actions"><button type="button" id="ordenCambiarEstadoBtn" class="btn secondary">Aplicar cambio</button></div>
+          </div>
+
+          <h4>Asignaciones</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Empleado</th><th>Rol</th><th>Asignado</th><th>Liberado</th><th></th></tr></thead>
+              <tbody id="ordenAsignacionesBody"></tbody>
+            </table>
+          </div>
+          <div class="form-grid">
+            <label>Empleado<select id="ordenAsignarEmpleado"></select></label>
+            <label>Rol
+              <select id="ordenAsignarRol">
+                <option value="asesor">Asesor</option>
+                <option value="tecnico_lider">Técnico líder</option>
+                <option value="tecnico_apoyo">Técnico de apoyo</option>
+                <option value="calidad">Calidad</option>
+              </select>
+            </label>
+            <div class="form-actions"><button type="button" id="ordenAsignarBtn" class="btn secondary">Asignar</button></div>
+          </div>
+
+          <h4>Historial de estados</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Fecha</th><th>Anterior</th><th>Nuevo</th><th>Usuario</th><th>Comentario</th></tr></thead>
+              <tbody id="ordenHistorialBody"></tbody>
+            </table>
+          </div>
+          <div id="ordenDetailMessage" class="message" role="alert"></div>
+        </div>
+      </section>
+
+      <section id="diagnosticos" class="content-section hidden">
+        <div class="panel">
+          <div class="section-head">
+            <div>
+              <h3>Diagnósticos</h3>
+              <p class="muted">Síntomas, fallas, pruebas y observaciones asociadas a cada orden.</p>
+            </div>
+            <span id="diagCount" class="badge neutral">—</span>
+          </div>
+          <div class="form-grid">
+            <label>Orden<select id="diagOrdenFilter"><option value="">Todas</option></select></label>
+            <label>Estatus
+              <select id="diagEstatusFilter">
+                <option value="">Todos</option>
+                <option value="en_proceso">En proceso</option>
+                <option value="concluido">Concluido</option>
+                <option value="cancelado">Cancelado</option>
+              </select>
+            </label>
+            <div class="form-actions">
+              <button type="button" id="diagSearchBtn" class="btn secondary">Buscar</button>
+              <button type="button" id="diagNewBtn" class="btn primary">Nuevo diagnóstico</button>
+            </div>
+          </div>
+          <div id="diagMessage" class="message" role="alert"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Orden</th><th>Técnico</th><th>Inicio</th><th>Fin</th><th>Estatus</th><th>Fallas</th><th>Pruebas</th><th>Acciones</th></tr></thead>
+              <tbody id="diagTableBody"></tbody>
+            </table>
+          </div>
+          <div class="form-actions pagination">
+            <button type="button" id="diagPrev" class="btn ghost small">Anterior</button>
+            <span id="diagPage" class="muted">—</span>
+            <button type="button" id="diagNext" class="btn ghost small">Siguiente</button>
+          </div>
+        </div>
+
+        <form id="diagForm" class="panel form-grid hidden">
+          <div class="section-head"><div><h3 id="diagFormTitle">Nuevo diagnóstico</h3></div></div>
+          <input id="diagId" type="hidden" />
+          <label>Orden<select id="diagOrden" required></select></label>
+          <label>Técnico<select id="diagTecnico" required></select></label>
+          <label>Síntoma confirmado<input id="diagSintoma" maxlength="500" required /></label>
+          <label class="check"><input id="diagRequiere" type="checkbox" checked /> Requiere reparación</label>
+          <label>Conclusión<input id="diagConclusion" maxlength="4000" /></label>
+          <label>Fin del diagnóstico<input id="diagFin" type="datetime-local" /></label>
+          <div class="form-actions">
+            <button type="submit" id="diagSaveBtn" class="btn primary">Guardar diagnóstico</button>
+            <button type="button" id="diagCancelBtn" class="btn ghost">Cancelar</button>
+          </div>
+          <div id="diagFormMessage" class="message" role="alert"></div>
+        </form>
+
+        <div id="diagDetail" class="panel hidden">
+          <div class="section-head">
+            <div><h3 id="diagDetailTitle">Diagnóstico</h3><p class="muted" id="diagDetailInfo">—</p></div>
+            <button type="button" id="diagDetailClose" class="btn ghost small">Cerrar</button>
+          </div>
+
+          <div class="form-grid">
+            <label>Estatus
+              <select id="diagEstatus">
+                <option value="en_proceso">En proceso</option>
+                <option value="concluido">Concluido</option>
+                <option value="cancelado">Cancelado</option>
+              </select>
+            </label>
+            <label>Conclusión<input id="diagEstatusConclusion" maxlength="4000" /></label>
+            <div class="form-actions"><button type="button" id="diagEstatusBtn" class="btn secondary">Cambiar estatus</button></div>
+          </div>
+          <div id="diagEstatusMessage" class="message" role="alert"></div>
+
+          <h4>Fallas detectadas</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Código</th><th>Falla</th><th>Sistema</th><th>Severidad</th><th>Prioridad</th><th>Confirmada</th><th></th></tr></thead>
+              <tbody id="diagFallasBody"></tbody>
+            </table>
+          </div>
+          <div class="form-grid">
+            <label>Falla<select id="diagFallaSelect"></select></label>
+            <label>Causa probable<input id="diagFallaCausa" maxlength="300" /></label>
+            <label>Prioridad (1-5)<input id="diagFallaPrioridad" type="number" min="1" max="5" value="3" /></label>
+            <label class="check"><input id="diagFallaConfirmada" type="checkbox" /> Confirmada</label>
+            <div class="form-actions"><button type="button" id="diagFallaAddBtn" class="btn secondary">Agregar falla</button></div>
+          </div>
+          <div id="diagFallaMessage" class="message" role="alert"></div>
+
+          <h4>Resultados de pruebas</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Prueba</th><th>Parámetro</th><th>Valor</th><th>Rango</th><th>En rango</th><th></th></tr></thead>
+              <tbody id="diagResultadosBody"></tbody>
+            </table>
+          </div>
+          <div class="form-grid">
+            <label>Prueba<select id="diagPruebaSelect"></select></label>
+            <label>Unidad<select id="diagUnidad"><option value="">Sin unidad</option></select></label>
+            <label>Parámetro medido<input id="diagParametro" maxlength="60" /></label>
+            <label>Valor<input id="diagValor" type="number" step="0.001" /></label>
+            <label>Rango mínimo<input id="diagMin" type="number" step="0.001" /></label>
+            <label>Rango máximo<input id="diagMax" type="number" step="0.001" /></label>
+            <label>Observación<input id="diagObs" maxlength="250" /></label>
+            <div class="form-actions"><button type="button" id="diagResultadoAddBtn" class="btn secondary">Agregar resultado</button></div>
+          </div>
+          <div id="diagResultadoMessage" class="message" role="alert"></div>
+
+          <h4>Observaciones</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Fecha</th><th>Tipo</th><th>Empleado</th><th>Texto</th><th>Visible al cliente</th><th></th></tr></thead>
+              <tbody id="diagObservacionesBody"></tbody>
+            </table>
+          </div>
+          <div class="form-grid">
+            <label>Tipo
+              <select id="diagObsTipo">
+                <option value="hallazgo">Hallazgo</option>
+                <option value="recomendacion">Recomendación</option>
+                <option value="advertencia">Advertencia</option>
+                <option value="nota_interna">Nota interna</option>
+              </select>
+            </label>
+            <label>Empleado<select id="diagObsEmpleado"></select></label>
+            <label>Texto<input id="diagObsTexto" maxlength="2000" /></label>
+            <label class="check"><input id="diagObsVisible" type="checkbox" /> Visible al cliente</label>
+            <div class="form-actions"><button type="button" id="diagObservacionAddBtn" class="btn secondary">Agregar observación</button></div>
+          </div>
+          <div id="diagObservacionMessage" class="message" role="alert"></div>
+
+          <h4>Cotizaciones vinculadas</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Folio</th><th>Estatus</th><th>Versión</th><th>Total</th><th></th></tr></thead>
+              <tbody id="diagCotizacionesBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="section-head"><div><h3>Catálogos de diagnóstico</h3><p class="muted">Fallas y pruebas disponibles para los diagnósticos.</p></div></div>
+          <div class="form-grid">
+            <label>Código de falla<input id="catFallaCodigo" maxlength="20" /></label>
+            <label>Nombre<input id="catFallaNombre" maxlength="120" /></label>
+            <label>Sistema
+              <select id="catFallaSistema">
+                <option value="motor">Motor</option><option value="transmision">Transmisión</option>
+                <option value="frenos">Frenos</option><option value="suspension">Suspensión</option>
+                <option value="direccion">Dirección</option><option value="electrico">Eléctrico</option>
+                <option value="climatizacion">Climatización</option><option value="escape">Escape</option>
+                <option value="carroceria">Carrocería</option>
+              </select>
+            </label>
+            <label>Severidad
+              <select id="catFallaSeveridad">
+                <option value="leve">Leve</option><option value="moderada">Moderada</option>
+                <option value="grave">Grave</option><option value="critica">Crítica</option>
+              </select>
+            </label>
+            <label class="check"><input id="catFallaDtc" type="checkbox" /> Es código DTC</label>
+            <label>Descripción<input id="catFallaDesc" maxlength="300" /></label>
+            <div class="form-actions"><button type="button" id="catFallaAddBtn" class="btn secondary">Agregar falla</button></div>
+          </div>
+          <div id="catFallaMessage" class="message" role="alert"></div>
+
+          <div class="form-grid">
+            <label>Código de prueba<input id="catPruebaCodigo" maxlength="20" /></label>
+            <label>Nombre<input id="catPruebaNombre" maxlength="100" /></label>
+            <label>Sistema vehicular<input id="catPruebaSistema" maxlength="20" /></label>
+            <label>Equipo requerido<input id="catPruebaEquipo" maxlength="80" /></label>
+            <label>Duración (min)<input id="catPruebaDuracion" type="number" min="1" value="30" /></label>
+            <div class="form-actions"><button type="button" id="catPruebaAddBtn" class="btn secondary">Agregar prueba</button></div>
+          </div>
+          <div id="catPruebaMessage" class="message" role="alert"></div>
+        </div>
+      </section>
+
+      <section id="cotizaciones" class="content-section hidden">
+        <div class="panel">
+          <div class="section-head">
+            <div>
+              <h3>Cotizaciones</h3>
+              <p class="muted">Versiones, conceptos, importes y autorización del cliente.</p>
+            </div>
+            <span id="cotCount" class="badge neutral">—</span>
+          </div>
+          <div class="form-grid">
+            <label>Orden<select id="cotOrdenFilter"><option value="">Todas</option></select></label>
+            <label>Estatus
+              <select id="cotEstatusFilter">
+                <option value="">Todos</option>
+                <option value="borrador">Borrador</option>
+                <option value="enviada">Enviada</option>
+                <option value="aceptada">Aceptada</option>
+                <option value="rechazada">Rechazada</option>
+                <option value="vencida">Vencida</option>
+                <option value="cancelada">Cancelada</option>
+              </select>
+            </label>
+            <div class="form-actions">
+              <button type="button" id="cotSearchBtn" class="btn secondary">Buscar</button>
+              <button type="button" id="cotNewBtn" class="btn primary">Nueva cotización</button>
+            </div>
+          </div>
+          <div id="cotMessage" class="message" role="alert"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Folio</th><th>Orden</th><th>Elabora</th><th>Estatus</th><th>Versión</th><th>Total</th><th>Vigencia</th><th>Acciones</th></tr></thead>
+              <tbody id="cotTableBody"></tbody>
+            </table>
+          </div>
+          <div class="form-actions pagination">
+            <button type="button" id="cotPrev" class="btn ghost small">Anterior</button>
+            <span id="cotPage" class="muted">—</span>
+            <button type="button" id="cotNext" class="btn ghost small">Siguiente</button>
+          </div>
+        </div>
+
+        <form id="cotForm" class="panel form-grid hidden">
+          <div class="section-head"><div><h3>Nueva cotización</h3></div></div>
+          <label>Orden<select id="cotOrden" required></select></label>
+          <label>Diagnóstico<select id="cotDiagnostico"><option value="">Sin diagnóstico</option></select></label>
+          <label>Elabora<select id="cotElabora" required></select></label>
+          <label>Notas<input id="cotNotas" maxlength="500" /></label>
+          <div class="form-actions">
+            <button type="submit" id="cotSaveBtn" class="btn primary">Crear cotización</button>
+            <button type="button" id="cotCancelBtn" class="btn ghost">Cancelar</button>
+          </div>
+          <div id="cotFormMessage" class="message" role="alert"></div>
+        </form>
+
+        <div id="cotDetail" class="panel hidden">
+          <div class="section-head">
+            <div><h3 id="cotDetailTitle">Cotización</h3><p class="muted" id="cotDetailInfo">—</p></div>
+            <button type="button" id="cotDetailClose" class="btn ghost small">Cerrar</button>
+          </div>
+
+          <div class="form-grid">
+            <label>Estatus
+              <select id="cotEstatus">
+                <option value="borrador">Borrador</option>
+                <option value="enviada">Enviada</option>
+                <option value="aceptada">Aceptada</option>
+                <option value="rechazada">Rechazada</option>
+                <option value="vencida">Vencida</option>
+                <option value="cancelada">Cancelada</option>
+              </select>
+            </label>
+            <div class="form-actions"><button type="button" id="cotEstatusBtn" class="btn secondary">Cambiar estatus</button></div>
+          </div>
+          <div id="cotEstatusMessage" class="message" role="alert"></div>
+
+          <h4>Versiones</h4>
+          <div id="cotVersiones" class="stack"></div>
+
+          <h4>Nueva versión</h4>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Servicio</th><th>Descripción</th><th>Impuesto</th><th>Cantidad</th><th>Precio</th><th>Desc. %</th><th>Importe</th><th></th></tr></thead>
+              <tbody id="cotLineasBody"></tbody>
+            </table>
+          </div>
+          <div class="form-grid">
+            <label>Servicio<select id="cotLineaServicio"><option value="">Sin servicio</option></select></label>
+            <label>Descripción<input id="cotLineaDesc" maxlength="200" /></label>
+            <label>Impuesto<select id="cotLineaImpuesto"></select></label>
+            <label>Cantidad<input id="cotLineaCantidad" type="number" min="0.01" step="0.01" value="1" /></label>
+            <label>Precio unitario<input id="cotLineaPrecio" type="number" min="0" step="0.01" value="0" /></label>
+            <label>Descuento %<input id="cotLineaDescuento" type="number" min="0" max="100" step="0.01" value="0" /></label>
+            <div class="form-actions"><button type="button" id="cotLineaAddBtn" class="btn ghost small">Agregar concepto</button></div>
+          </div>
+          <div id="cotLineaMessage" class="message" role="alert"></div>
+          <div class="form-grid">
+            <label>Motivo de la versión<input id="cotVersionMotivo" maxlength="200" /></label>
+            <label>Vigencia<input id="cotVersionVigencia" type="date" /></label>
+            <div class="form-actions"><button type="button" id="cotVersionAddBtn" class="btn primary">Guardar versión</button></div>
+          </div>
+          <div id="cotVersionMessage" class="message" role="alert"></div>
+
+          <h4>Autorización del cliente</h4>
+          <div class="form-grid">
+            <label>Versión<select id="cotAutorizaVersion"></select></label>
+            <label>Decisión
+              <select id="cotAutorizaDecision">
+                <option value="aprobada">Aprobada</option>
+                <option value="parcial">Parcial</option>
+                <option value="rechazada">Rechazada</option>
+              </select>
+            </label>
+            <label>Nombre de quien autoriza<input id="cotAutorizaNombre" maxlength="100" /></label>
+            <label>Medio
+              <select id="cotAutorizaMedio">
+                <option value="presencial">Presencial</option><option value="telefono">Teléfono</option>
+                <option value="whatsapp">WhatsApp</option><option value="correo">Correo</option>
+                <option value="firma_digital">Firma digital</option>
+              </select>
+            </label>
+            <label>Alcance aprobado<input id="cotAutorizaAlcance" maxlength="300" /></label>
+            <label>Comentario<input id="cotAutorizaComentario" maxlength="300" /></label>
+            <div class="form-actions"><button type="button" id="cotAutorizaBtn" class="btn secondary">Registrar autorización</button></div>
+          </div>
+          <div id="cotAutorizaMessage" class="message" role="alert"></div>
+        </div>
+      </section>
+
+      <section id="reparaciones" class="content-section hidden">
+        <div class="panel">
+          <div class="section-head">
+            <div><h3>Reparaciones y Servicios de Orden</h3><p class="muted">Asigne servicios, operaciones, tareas, técnicos y pruebas de calidad.</p></div>
+            <span id="repCount" class="badge neutral">—</span>
+          </div>
+          <div class="form-grid">
+            <label>Buscar<input id="repSearch" placeholder="Folio orden o servicio" /></label>
+            <label>Estatus
+              <select id="repEstatusFilter">
+                <option value="">Todos</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="en_proceso">En proceso</option>
+                <option value="terminado">Terminado</option>
+                <option value="cancelado">Cancelado</option>
+              </select>
+            </label>
+            <div class="form-actions">
+              <button type="button" id="repSearchBtn" class="btn secondary">Filtrar</button>
+            </div>
+          </div>
+          <div id="repMessage" class="message" role="alert"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Orden</th><th>Servicio</th><th>Cant.</th><th>Precio</th><th>Estatus</th><th>Operaciones</th><th>Acciones</th></tr></thead>
+              <tbody id="repTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <form id="repCreateForm" class="panel form-grid">
+          <div class="section-head"><div><h3>Agregar servicio a orden de trabajo</h3></div></div>
+          <label>Orden de trabajo<select id="repOrdenSelect" required></select></label>
+          <label>Servicio del catálogo<select id="repServicioSelect" required></select></label>
+          <label>Cantidad<input id="repCantidad" type="number" step="0.01" min="0.01" value="1" required /></label>
+          <label>Precio aplicado<input id="repPrecio" type="number" step="0.01" min="0" value="0" /></label>
+          <div class="form-actions"><button type="submit" class="btn primary">Registrar servicio</button></div>
+          <div id="repCreateMessage" class="message" role="alert"></div>
+        </form>
+        <div id="repDetail" class="panel hidden">
+          <div class="section-head">
+            <div><h3 id="repDetailTitle">Detalle de reparación</h3></div>
+            <button type="button" id="repDetailClose" class="btn ghost small">Cerrar</button>
+          </div>
+          <h4>Operaciones de reparación</h4>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Sec.</th><th>Operación</th><th>Horas</th><th>Estatus</th><th>Acciones</th></tr></thead><tbody id="repOpsBody"></tbody></table></div>
+          <div class="form-grid">
+            <label>Secuencia<input id="repOpSec" type="number" min="1" value="1" /></label>
+            <label>Nombre operación<input id="repOpNombre" maxlength="120" /></label>
+            <label>Horas est.<input id="repOpHoras" type="number" step="0.25" min="0" value="1" /></label>
+            <div class="form-actions"><button type="button" id="repOpAddBtn" class="btn secondary">Agregar operación</button></div>
+          </div>
+          <h4>Prueba de calidad de la orden</h4>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Fecha</th><th>Inspector</th><th>Tipo</th><th>Resultado</th><th>Observaciones</th></tr></thead><tbody id="repCalidadBody"></tbody></table></div>
+          <div class="form-grid">
+            <label>Inspector<select id="repCalEmp"></select></label>
+            <label>Tipo prueba
+              <select id="repCalTipo">
+                <option value="ruta">Ruta</option><option value="frenos">Frenos</option><option value="alineacion">Alineación</option>
+                <option value="fugas">Fugas</option><option value="electronica">Electrónica</option><option value="limpieza">Limpieza</option>
+              </select>
+            </label>
+            <label>Resultado
+              <select id="repCalRes"><option value="aprobada">Aprobada</option><option value="condicionada">Condicionada</option><option value="reprobada">Reprobada</option></select>
+            </label>
+            <label>Observaciones<input id="repCalObs" maxlength="400" /></label>
+            <div class="form-actions"><button type="button" id="repCalAddBtn" class="btn secondary">Registrar prueba</button></div>
+          </div>
+          <div id="repDetailMessage" class="message" role="alert"></div>
+        </div>
+      </section>
+
+      <section id="inventario" class="content-section hidden">
+        <div class="panel">
+          <div class="section-head">
+            <div><h3>Refacciones</h3><p class="muted">Catálogo de refacciones, existencias y alertas de stock mínimo.</p></div>
+            <span id="refCount" class="badge neutral">—</span>
+          </div>
+          <div class="form-grid">
+            <label>Buscar<input id="refSearch" placeholder="SKU, nombre o fabricante" /></label>
+            <label class="check"><input id="refSoloBajo" type="checkbox" /> Solo stock bajo</label>
+            <div class="form-actions">
+              <button type="button" id="refSearchBtn" class="btn secondary">Buscar</button>
+              <button type="button" id="refNewBtn" class="btn primary">Nueva refacción</button>
+            </div>
+          </div>
+          <div id="refMessage" class="message" role="alert"></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>SKU</th><th>Nombre</th><th>Categoría</th><th>Costo</th><th>Precio</th><th>Existencia</th><th>Mín.</th><th>Activo</th><th>Acciones</th></tr></thead>
+              <tbody id="refTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <form id="refForm" class="panel form-grid hidden">
+          <div class="section-head"><div><h3 id="refFormTitle">Nueva refacción</h3></div></div>
+          <input id="refId" type="hidden" />
+          <label>SKU<input id="refSku" required maxlength="40" /></label>
+          <label>Nombre<input id="refNombre" required maxlength="150" /></label>
+          <label>Categoría<select id="refCategoria" required></select></label>
+          <label>Unidad de medida<select id="refUnidad" required></select></label>
+          <label>Impuesto<select id="refImpuesto" required></select></label>
+          <label>Fabricante<input id="refFabricante" maxlength="80" /></label>
+          <label>Costo promedio<input id="refCosto" type="number" step="0.01" min="0" value="0" /></label>
+          <label>Precio venta<input id="refPrecio" type="number" step="0.01" min="0" value="0" /></label>
+          <label>Stock mínimo<input id="refMin" type="number" step="0.01" min="0" value="1" /></label>
+          <label>Stock máximo<input id="refMax" type="number" step="0.01" min="0" value="50" /></label>
+          <div class="form-actions">
+            <button type="submit" class="btn primary">Guardar refacción</button>
+            <button type="button" id="refCancelBtn" class="btn ghost">Cancelar</button>
+          </div>
+          <div id="refFormMessage" class="message" role="alert"></div>
+        </form>
+        <div class="panel">
+          <div class="section-head"><div><h3>Movimientos de Inventario</h3><p class="muted">Entradas, salidas a órdenes de trabajo y ajustes con actualización atómica.</p></div></div>
+          <form id="movForm" class="form-grid">
+            <label>Tipo movimiento
+              <select id="movTipo">
+                <option value="ajuste_entrada">Ajuste entrada</option>
+                <option value="salida_orden">Salida a orden de trabajo</option>
+                <option value="ajuste_salida">Ajuste salida</option>
+              </select>
+            </label>
+            <label>Responsable<select id="movEmpleado" required></select></label>
+            <label>Orden (si es salida)<select id="movOrden"></select></label>
+            <label>Refacción<select id="movRefaccion" required></select></label>
+            <label>Ubicación<select id="movUbicacion" required></select></label>
+            <label>Cantidad<input id="movCantidad" type="number" step="0.01" min="0.01" value="1" required /></label>
+            <label>Costo unitario<input id="movCosto" type="number" step="0.01" min="0" value="0" /></label>
+            <label>Observaciones<input id="movObs" maxlength="250" /></label>
+            <div class="form-actions"><button type="submit" class="btn primary">Registrar movimiento</button></div>
+            <div id="movMessage" class="message" role="alert"></div>
+          </form>
+          <h4>Últimos movimientos</h4>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Fecha</th><th>Tipo</th><th>Orden</th><th>Responsable</th><th>Conceptos</th><th>Observaciones</th></tr></thead><tbody id="movTableBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="compras" class="content-section hidden">
+        <div class="panel">
+          <div class="section-head"><div><h3>Proveedores</h3></div><span id="provCount" class="badge neutral">—</span></div>
+          <div class="form-grid">
+            <label>Buscar<input id="provSearch" placeholder="Razón social o RFC" /></label>
+            <div class="form-actions">
+              <button type="button" id="provSearchBtn" class="btn secondary">Buscar</button>
+              <button type="button" id="provNewBtn" class="btn primary">Nuevo proveedor</button>
+            </div>
+          </div>
+          <div id="provMessage" class="message" role="alert"></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Razón social</th><th>RFC</th><th>Tipo</th><th>Crédito</th><th>Estatus</th><th>Acciones</th></tr></thead><tbody id="provTableBody"></tbody></table></div>
+        </div>
+        <form id="provForm" class="panel form-grid hidden">
+          <div class="section-head"><div><h3 id="provFormTitle">Nuevo proveedor</h3></div></div>
+          <input id="provId" type="hidden" />
+          <label>Razón social<input id="provRazon" required maxlength="150" /></label>
+          <label>Nombre comercial<input id="provComercial" maxlength="100" /></label>
+          <label>RFC<input id="provRfc" required maxlength="13" /></label>
+          <label>Tipo
+            <select id="provTipo">
+              <option value="refacciones">Refacciones</option><option value="herramienta">Herramienta</option>
+              <option value="consumibles">Consumibles</option><option value="servicios_externos">Servicios externos</option>
+            </select>
+          </label>
+          <label>Días crédito<input id="provDias" type="number" min="0" value="0" /></label>
+          <label>Límite crédito<input id="provLimite" type="number" step="0.01" min="0" value="0" /></label>
+          <div class="form-actions">
+            <button type="submit" class="btn primary">Guardar proveedor</button>
+            <button type="button" id="provCancelBtn" class="btn ghost">Cancelar</button>
+          </div>
+          <div id="provFormMessage" class="message" role="alert"></div>
+        </form>
+        <div class="panel">
+          <div class="section-head"><div><h3>Órdenes de Compra y Recepción de Mercancías</h3></div></div>
+          <form id="ocForm" class="form-grid">
+            <label>Proveedor<select id="ocProveedor" required></select></label>
+            <label>Comprador<select id="ocEmpleado" required></select></label>
+            <label>Almacén destino<select id="ocAlmacen" required></select></label>
+            <label>Refacción<select id="ocRefaccion" required></select></label>
+            <label>Impuesto<select id="ocImpuesto" required></select></label>
+            <label>Cantidad<input id="ocCantidad" type="number" step="0.01" min="0.01" value="1" required /></label>
+            <label>Costo unitario<input id="ocCosto" type="number" step="0.01" min="0" value="100" required /></label>
+            <div class="form-actions"><button type="submit" class="btn primary">Emitir orden de compra</button></div>
+            <div id="ocMessage" class="message" role="alert"></div>
+          </form>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Folio OC</th><th>Proveedor</th><th>Almacén</th><th>Total est.</th><th>Estatus</th><th>Acciones</th></tr></thead><tbody id="ocTableBody"></tbody></table></div>
+          <h4>Recepción de mercancías (actualiza inventario)</h4>
+          <form id="recCompraForm" class="form-grid">
+            <label>Orden de compra<select id="recOcSelect" required></select></label>
+            <label>Recibe<select id="recOcEmp" required></select></label>
+            <label>Folio remisión<input id="recOcRemision" required maxlength="30" placeholder="REM-001" /></label>
+            <label>Ubicación destino<select id="recOcUbicacion" required></select></label>
+            <div class="form-actions"><button type="submit" class="btn secondary">Recibir mercancía completa</button></div>
+            <div id="recOcMessage" class="message" role="alert"></div>
+          </form>
+        </div>
+      </section>
+
+      <section id="finanzas" class="content-section hidden">
+        <div class="panel">
+          <div class="section-head"><div><h3>Caja y Turnos</h3></div></div>
+          <form id="turnoOpenForm" class="form-grid">
+            <label>Caja<select id="cajaSelect" required></select></label>
+            <label>Cajero<select id="cajaEmpSelect" required></select></label>
+            <label>Fondo inicial<input id="cajaFondo" type="number" step="0.01" min="0" value="500" required /></label>
+            <div class="form-actions"><button type="submit" class="btn primary">Abrir turno de caja</button></div>
+            <div id="cajaMessage" class="message" role="alert"></div>
+          </form>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>ID</th><th>Caja</th><th>Cajero</th><th>Apertura</th><th>Fondo</th><th>Ingresos</th><th>Egresos</th><th>Estatus</th><th>Acciones</th></tr></thead><tbody id="turnosCajaBody"></tbody></table></div>
+        </div>
+        <div class="panel">
+          <div class="section-head"><div><h3>Pagos</h3></div></div>
+          <form id="pagoForm" class="form-grid">
+            <label>Cliente<select id="pagoCliente" required></select></label>
+            <label>Orden de trabajo<select id="pagoOrden" required></select></label>
+            <label>Turno de caja abierto<select id="pagoTurno" required></select></label>
+            <label>Tipo de pago
+              <select id="pagoTipo"><option value="liquidacion">Liquidación</option><option value="anticipo">Anticipo</option><option value="parcial">Parcial</option></select>
+            </label>
+            <label>Método de pago<select id="pagoMetodo" required></select></label>
+            <label>Monto<input id="pagoMonto" type="number" step="0.01" min="0.01" required /></label>
+            <label>Referencia<input id="pagoRef" maxlength="60" /></label>
+            <div class="form-actions"><button type="submit" class="btn primary">Registrar pago</button></div>
+            <div id="pagoMessage" class="message" role="alert"></div>
+          </form>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th>Orden</th><th>Tipo</th><th>Monto</th><th>Estatus</th><th>Acciones</th></tr></thead><tbody id="pagosTableBody"></tbody></table></div>
+        </div>
+        <div class="panel">
+          <div class="section-head"><div><h3>Facturación Interna</h3></div></div>
+          <form id="facturaForm" class="form-grid">
+            <label>Cliente<select id="facCliente" required></select></label>
+            <label>Orden de trabajo<select id="facOrden" required></select></label>
+            <label>Empleado emite<select id="facEmpleado" required></select></label>
+            <label>Serie<input id="facSerie" value="A" maxlength="10" required /></label>
+            <label>Concepto<input id="facDesc" value="Servicio automotriz integral" maxlength="250" required /></label>
+            <label>Unidad<select id="facUnidad" required></select></label>
+            <label>Impuesto<select id="facImpuesto" required></select></label>
+            <label>Precio unitario<input id="facPrecio" type="number" step="0.01" min="0" required /></label>
+            <div class="form-actions"><button type="submit" class="btn primary">Crear factura</button></div>
+            <div id="facturaMessage" class="message" role="alert"></div>
+          </form>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Serie-Folio</th><th>Fecha</th><th>Cliente</th><th>Orden</th><th>Subtotal</th><th>IVA</th><th>Total</th><th>Estatus</th><th>Acciones</th></tr></thead><tbody id="facturasTableBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="garantias" class="content-section hidden">
+        <div class="panel">
+          <div class="section-head"><div><h3>Garantías</h3></div><span id="garCount" class="badge neutral">—</span></div>
+          <form id="garForm" class="form-grid">
+            <label>Orden de trabajo<select id="garOrden" required></select></label>
+            <label>Tipo
+              <select id="garTipo"><option value="mano_obra">Mano de obra</option><option value="refaccion">Refacción</option><option value="combinada">Combinada</option></select>
+            </label>
+            <label>Fecha inicio<input id="garInicio" type="date" required /></label>
+            <label>Fecha vencimiento<input id="garVenc" type="date" required /></label>
+            <label>Km límite<input id="garKm" type="number" min="1" /></label>
+            <label>Condiciones<input id="garCond" required maxlength="500" placeholder="Cubre defectos de mano de obra..." /></label>
+            <div class="form-actions"><button type="submit" class="btn primary">Emitir garantía</button></div>
+            <div id="garMessage" class="message" role="alert"></div>
+          </form>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Folio</th><th>Orden</th><th>Tipo</th><th>Vigencia</th><th>Estatus</th><th>Acciones</th></tr></thead><tbody id="garTableBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="reportes" class="content-section hidden">
+        <div class="panel">
+          <div class="section-head"><div><h3>Reportes Operativos y Exportación CSV</h3><p class="muted">Consulte y descargue reportes reales desde SQL Server.</p></div></div>
+          <div class="form-actions">
+            <button type="button" id="repBtnOrdenes" class="btn secondary">Ver reporte de Órdenes</button>
+            <a class="btn ghost" href="/api/reportes/ordenes/csv">Exportar Órdenes CSV</a>
+            <button type="button" id="repBtnIngresos" class="btn secondary">Ver reporte de Ingresos</button>
+            <a class="btn ghost" href="/api/reportes/ingresos/csv">Exportar Ingresos CSV</a>
+            <button type="button" id="repBtnInventario" class="btn secondary">Ver reporte de Inventario</button>
+            <a class="btn ghost" href="/api/reportes/inventario/csv">Exportar Inventario CSV</a>
+          </div>
+          <div id="reportesMessage" class="message" role="alert"></div>
+          <div class="table-wrap"><table class="data-table"><thead id="reportesHead"></thead><tbody id="reportesBody"></tbody></table></div>
+        </div>
+        <div class="panel">
+          <div class="section-head"><div><h3>Historial de Servicio por Vehículo</h3></div></div>
+          <div class="form-grid">
+            <label>Vehículo<select id="histVehSelect"></select></label>
+            <div class="form-actions"><button type="button" id="histVehBtn" class="btn primary">Consultar historial</button></div>
+          </div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Folio Orden</th><th>Apertura</th><th>Cierre</th><th>Estado</th><th>Tipo</th><th>Asesor</th><th>Total Pagado</th></tr></thead><tbody id="histVehBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="notificaciones" class="content-section hidden">
+        <div class="panel">
+          <div class="section-head"><div><h3>Recordatorios y Seguimientos a Clientes</h3></div></div>
+          <form id="segForm" class="form-grid">
+            <label>Cliente<select id="segCliente" required></select></label>
+            <label>Empleado<select id="segEmpleado" required></select></label>
+            <label>Orden (opcional)<select id="segOrden"></select></label>
+            <label>Tipo
+              <select id="segTipo"><option value="postservicio">Post-servicio</option><option value="recordatorio">Recordatorio</option><option value="cobranza">Cobranza</option><option value="fidelizacion">Fidelización</option><option value="reclamacion">Reclamación</option></select>
+            </label>
+            <label>Canal
+              <select id="segCanal"><option value="llamada">Llamada</option><option value="whatsapp">WhatsApp</option><option value="correo">Correo</option><option value="presencial">Presencial</option></select>
+            </label>
+            <label>Resultado / Mensaje<input id="segRes" maxlength="400" /></label>
+            <div class="form-actions"><button type="submit" class="btn primary">Registrar seguimiento</button></div>
+            <div id="notiMessage" class="message" role="alert"></div>
+          </form>
+          <h4>Seguimientos registrados</h4>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Fecha</th><th>Cliente</th><th>Empleado</th><th>Tipo</th><th>Canal</th><th>Resultado</th><th>Estatus</th><th>Acciones</th></tr></thead><tbody id="segTableBody"></tbody></table></div>
+          <h4>Recordatorios programados</h4>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Programado</th><th>Cliente</th><th>Contacto</th><th>Canal</th><th>Mensaje</th><th>Estatus</th><th>Acciones</th></tr></thead><tbody id="recTableBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="seguridad" class="content-section hidden">
+        <div class="panel">
+          <div class="section-head"><div><h3>Usuarios del Sistema</h3></div><span id="usrCount" class="badge neutral">—</span></div>
+          <div class="form-grid">
+            <label>Buscar<input id="usrSearch" placeholder="Usuario o correo" /></label>
+            <div class="form-actions">
+              <button type="button" id="usrSearchBtn" class="btn secondary">Buscar</button>
+              <button type="button" id="usrNewBtn" class="btn primary">Nuevo usuario</button>
+            </div>
+          </div>
+          <div id="usrMessage" class="message" role="alert"></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Usuario</th><th>Correo</th><th>Roles</th><th>Último acceso</th><th>Intentos</th><th>Activo</th><th>Acciones</th></tr></thead><tbody id="usrTableBody"></tbody></table></div>
+        </div>
+        <form id="usrForm" class="panel form-grid hidden">
+          <div class="section-head"><div><h3 id="usrFormTitle">Nuevo usuario</h3></div></div>
+          <input id="usrId" type="hidden" />
+          <label>Nombre de usuario<input id="usrNombre" required maxlength="50" /></label>
+          <label>Correo electrónico<input id="usrCorreo" type="email" required maxlength="150" /></label>
+          <label id="usrPassWrap">Contraseña inicial<input id="usrPass" type="password" minlength="8" /></label>
+          <label>Rol principal<select id="usrRoleSelect" required></select></label>
+          <label class="check"><input id="usrReqCambio" type="checkbox" checked /> Requiere cambio de contraseña</label>
+          <div class="form-actions">
+            <button type="submit" class="btn primary">Guardar usuario</button>
+            <button type="button" id="usrCancelBtn" class="btn ghost">Cancelar</button>
+          </div>
+          <div id="usrFormMessage" class="message" role="alert"></div>
+        </form>
+        <div class="panel">
+          <div class="section-head"><div><h3>Roles y Permisos (RBAC)</h3></div><button type="button" id="rolNewBtn" class="btn primary small">Nuevo rol</button></div>
+          <div id="rolMessage" class="message" role="alert"></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Rol</th><th>Descripción</th><th>Sistema</th><th>Permisos</th><th>Usuarios</th><th>Activo</th><th>Acciones</th></tr></thead><tbody id="rolTableBody"></tbody></table></div>
+        </div>
+        <form id="rolForm" class="panel form-grid hidden">
+          <div class="section-head"><div><h3 id="rolFormTitle">Nuevo rol</h3></div></div>
+          <input id="rolId" type="hidden" />
+          <label>Nombre del rol<input id="rolNombre" required maxlength="40" /></label>
+          <label>Descripción<input id="rolDesc" maxlength="200" /></label>
+          <div id="rolPermisosContainer" class="perm-grid"></div>
+          <div class="form-actions">
+            <button type="submit" class="btn primary">Guardar rol</button>
+            <button type="button" id="rolCancelBtn" class="btn ghost">Cancelar</button>
+          </div>
+          <div id="rolFormMessage" class="message" role="alert"></div>
+        </form>
+      </section>
+
+      <section id="auditoria" class="content-section hidden">
+        <div class="panel">
+          <div class="section-head"><div><h3>Bitácora de Auditoría y Sesiones</h3></div></div>
+          <div class="form-actions">
+            <button type="button" id="audBtnAccesos" class="btn secondary">Bitácora de Accesos</button>
+            <button type="button" id="audBtnCambios" class="btn secondary">Bitácora de Cambios</button>
+            <button type="button" id="audBtnIntentos" class="btn secondary">Intentos de Acceso</button>
+            <button type="button" id="audBtnSesiones" class="btn secondary">Sesiones Activas</button>
+          </div>
+          <div id="audMessage" class="message" role="alert"></div>
+          <div class="table-wrap"><table class="data-table"><thead id="audHead"></thead><tbody id="audBody"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="general" class="content-section hidden">
+        <form id="changePasswordForm" class="panel form-grid">
+          <div class="section-head">
+            <div>
+              <h3>Seguridad de mi cuenta</h3>
+              <p class="muted">Actualice su contraseña de acceso (mínimo 8 caracteres, PBKDF2-SHA256).</p>
+            </div>
+          </div>
+          <label>Contraseña actual<input id="cpCurrent" type="password" required autocomplete="current-password" /></label>
+          <label>Nueva contraseña<input id="cpNew" type="password" required minlength="8" autocomplete="new-password" /></label>
+          <div class="form-actions"><button type="submit" class="btn primary">Cambiar contraseña</button></div>
+          <div id="cpMessage" class="message" role="alert"></div>
+        </form>
+      </section>
+
+      <section id="connection" class="content-section hidden">
+        <form id="connectionForm" class="panel form-grid">
+          <div class="section-head">
+            <div>
+              <h3>Conexión a SQL Server</h3>
+              <p class="muted">Configure, pruebe y guarde la conexión central de la API.</p>
+            </div>
+            <span id="configOrigin" class="badge neutral">—</span>
+          </div>
+
+          <label>Servidor<input id="server" name="server" required placeholder="localhost" /></label>
+          <label>Instancia<input id="instance" name="instance" placeholder="SQLEXPRESS01" /></label>
+          <label>Base de datos<input id="database" name="database" required placeholder="TallerAutomotrizDB" /></label>
+          <label>Autenticación
+            <select id="authType" name="authenticationType">
+              <option value="Windows">Windows (integrada)</option>
+              <option value="SqlServer">SQL Server (usuario y contraseña)</option>
+            </select>
+          </label>
+          <label id="userField" class="hidden">Usuario SQL<input id="username" name="username" autocomplete="username" /></label>
+          <label id="passwordField" class="hidden">Contraseña SQL
+            <span class="password-row">
+              <input id="password" name="password" type="password" autocomplete="new-password" />
+              <button type="button" id="togglePassword" class="btn ghost small">Mostrar</button>
+            </span>
+          </label>
+          <label class="check"><input id="encrypt" name="encrypt" type="checkbox" /> Cifrar conexión (Encrypt)</label>
+          <label class="check"><input id="trustCert" name="trustCert" type="checkbox" checked /> Confiar en el certificado del servidor</label>
+
+          <div class="form-actions">
+            <button type="button" id="testBtn" class="btn secondary">Probar conexión</button>
+            <button type="button" id="saveBtn" class="btn primary">Guardar configuración</button>
+            <button type="button" id="restoreBtn" class="btn ghost">Restaurar anterior</button>
+          </div>
+          <div id="connectionMessage" class="message" role="alert"></div>
+          <p class="hint">La contraseña nunca se devuelve al navegador. Si usa autenticación SQL, vuelva a escribirla antes de guardar.</p>
+        </form>
+      </section>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+  <script src="/modules-extra.js"></script>
+</body>
+</html>
